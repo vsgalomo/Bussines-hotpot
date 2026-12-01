@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The business hotpot — Generador de Modelos de Negocio</title>
+
+  <!-- Google Fonts: Fraunces (Display Editorial) & Plus Jakarta Sans (Clean UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- html2pdf.js for Client-side PDF Generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <!-- Tailwind Configuration with Chongqing Hot Pot Palette -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Fraunces"', 'Georgia', 'serif']
+          },
+          colors: {
+            hotpot: {
+              bg: '#FAF5EE',
+              card: '#FFFDF9',
+              chili: '#C24B30',
+              chiliDark: '#9E3820',
+              broth: '#6E4730',
+              roast: '#3E2415',
+              sesame: '#D39B3B',
+              sesameLight: '#F6E8CC',
+              border: '#E6D7C3'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --ease-hotpot: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body {
+      background-color: #FAF5EE;
+      color: #3E2415;
+      background-image: radial-gradient(#D8C6B0 1.25px, transparent 1.25px);
+      background-size: 24px 24px;
+    }
+
+    /* Animated Rising Steam on Logo & Hot Pot */
+    @keyframes steamRise {
+      0% {
+        transform: translateY(3px) scaleY(0.92);
+        opacity: 0.3;
+      }
+      50% {
+        transform: translateY(-4px) scaleY(1.06);
+        opacity: 0.95;
+      }
+      100% {
+        transform: translateY(-9px) scaleY(0.95);
+        opacity: 0.2;
+      }
+    }
+    .steam-1 { animation: steamRise 2.6s ease-in-out infinite; }
+    .steam-2 { animation: steamRise 3.1s ease-in-out 0.6s infinite; }
+    .steam-3 { animation: steamRise 2.8s ease-in-out 1.2s infinite; }
+
+    /* Continuous Rising Vapor Columns above Circular Olla */
+    @keyframes vaporWisp {
+      0% {
+        transform: translateY(14px) scaleX(0.85);
+        opacity: 0;
+      }
+      35% {
+        opacity: 0.55;
+      }
+      70% {
+        opacity: 0.3;
+      }
+      100% {
+        transform: translateY(-38px) scaleX(1.25);
+        opacity: 0;
+      }
+    }
+    .vapor-column-1 { animation: vaporWisp 3.8s ease-in-out infinite; }
+    .vapor-column-2 { animation: vaporWisp 4.4s ease-in-out 1.1s infinite; }
+    .vapor-column-3 { animation: vaporWisp 3.5s ease-in-out 2.1s infinite; }
+
+    /* Interactive Hover Elevations & Glows */
+    .hotpot-interactive {
+      transition: transform 0.28s var(--ease-hotpot), box-shadow 0.28s var(--ease-hotpot), border-color 0.28s ease;
+    }
+    .hotpot-interactive:hover {
+      transform: translateY(-3px) scale(1.015);
+      box-shadow: 0 14px 30px -10px rgba(194, 75, 48, 0.24), 0 0 0 1px rgba(211, 155, 59, 0.45);
+    }
+
+    .hotpot-cavity {
+      transition: transform 0.3s var(--ease-hotpot), box-shadow 0.3s var(--ease-hotpot), background-color 0.25s ease;
+    }
+    .hotpot-cavity:hover {
+      z-index: 20;
+      box-shadow: inset 0 0 0 2px rgba(211, 155, 59, 0.75), 0 10px 25px -8px rgba(194, 75, 48, 0.25);
+    }
+    .hotpot-cavity:hover .cavity-badge {
+      transform: scale(1.12) rotate(-6deg);
+    }
+    .cavity-badge {
+      transition: transform 0.28s var(--ease-hotpot);
+    }
+
+    /* Thin warm scrollbars inside circular pot compartments */
+    .cavity-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .cavity-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .cavity-scroll::-webkit-scrollbar-thumb {
+      background: rgba(194, 75, 48, 0.28);
+      border-radius: 9999px;
+    }
+
+    /* ============================================================
+       VIEW 1: CIRCULAR CHONGQING 9-CAVITY OLLA (Desktop)
+       Exact Reference Layout:
+       Top: [ 8 ] [ 7 / 6 ] [ 2 ] [ 4 / 3 ] [ 1 ]
+       Bottom: [     9     ] [     5     ]
+       ============================================================ */
+    @media (min-width: 1024px) {
+      #canvasGridContainer.view-olla {
+        display: grid;
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+        grid-template-rows: 74% 26%;
+        aspect-ratio: 1 / 1;
+        max-width: 960px;
+        margin: 0 auto;
+        border-radius: 9999px;
+        border: 7px solid #C24B30;
+        background-color: #FFFDF9;
+        overflow: hidden;
+        box-shadow: 0 28px 65px -16px rgba(62, 36, 21, 0.28), inset 0 0 36px rgba(194, 75, 48, 0.08);
+        position: relative;
+      }
+
+      #canvasGridContainer.view-olla .cell-8 {
+        grid-column: 1 / 3;
+        grid-row: 1 / 2;
+        border-right: 4px solid #C24B30;
+        border-bottom: 4px solid #C24B30;
+        padding: 22% 10px 10px 24%;
+        border-radius: 0;
+      }
+      #canvasGridContainer.view-olla .col-7-6 {
+        grid-column: 3 / 5;
+        grid-row: 1 / 2;
+        display: flex;
+        flex-direction: column;
+        border-right: 4px solid #C24B30;
+        border-bottom: 4px solid #C24B30;
+      }
+      #canvasGridContainer.view-olla .cell-7 {
+        flex: 1;
+        min-height: 0;
+        border-bottom: 4px solid #C24B30;
+        padding: 16% 10px 8px 10px;
+        border-radius: 0;
+      }
+      #canvasGridContainer.view-olla .cell-6 {
+        flex: 1;
+        min-height: 0;
+        padding: 10px;
+        border-radius: 0;
+      }
+      #canvasGridContainer.view-olla .cell-2 {
+        grid-column: 5 / 7;
+        grid-row: 1 / 2;
+        border-right: 4px solid #C24B30;
+        border-bottom: 4px solid #C24B30;
+        padding: 7% 12px 10px 12px;
+        border-radius: 0;
+      }
+      #canvasGridContainer.view-olla .col-4-3 {
+        grid-column: 7 / 9;
+        grid-row: 1 / 2;
+        display: flex;
+        flex-direction: column;
+        border-right: 4px solid #C24B30;
+        border-bottom: 4px solid #C24B30;
+      }
+      #canvasGridContainer.view-olla .cell-4 {
+        flex: 1;
+        min-height: 0;
+        border-bottom: 4px solid #C24B30;
+        padding: 16% 10px 8px 10px;
+        border-radius: 0;
+      }
+      #canvasGridContainer.view-olla .cell-3 {
+        flex: 1;
+        min-height: 0;
+        padding: 10px;
+        border-radius: 0;
+      }
+      #canvasGridContainer.view-olla .cell-1 {
+        grid-column: 9 / 11;
+        grid-row: 1 / 2;
+        border-bottom: 4px solid #C24B30;
+        padding: 22% 24% 10px 10px;
+        border-radius: 0;
+      }
+      #canvasGridContainer.view-olla .cell-9 {
+        grid-column: 1 / 6;
+        grid-row: 2 / 3;
+        border-right: 4px solid #C24B30;
+        padding: 12px 14px 20% 24%;
+        border-radius: 0;
+      }
+      #canvasGridContainer.view-olla .cell-5 {
+        grid-column: 6 / 11;
+        grid-row: 2 / 3;
+        padding: 12px 24% 20% 14px;
+        border-radius: 0;
+      }
+
+      /* ============================================================
+         VIEW 2: RECTANGULAR BUSINESS MODEL CANVAS (Exact 1-9 Sequence)
+         ============================================================ */
+      #canvasGridContainer.view-canvas {
+        display: grid;
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+        gap: 14px;
+        width: 100%;
+        max-width: 100%;
+      }
+      #canvasGridContainer.view-canvas .cell-8 {
+        grid-column: span 2 / span 2;
+        grid-row: 1 / 2;
+        min-width: 0;
+      }
+      #canvasGridContainer.view-canvas .col-7-6 {
+        grid-column: span 2 / span 2;
+        grid-row: 1 / 2;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        min-width: 0;
+      }
+      #canvasGridContainer.view-canvas .cell-7,
+      #canvasGridContainer.view-canvas .cell-6 {
+        flex: 1;
+        min-width: 0;
+      }
+      #canvasGridContainer.view-canvas .cell-2 {
+        grid-column: span 2 / span 2;
+        grid-row: 1 / 2;
+        min-width: 0;
+      }
+      #canvasGridContainer.view-canvas .col-4-3 {
+        grid-column: span 2 / span 2;
+        grid-row: 1 / 2;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        min-width: 0;
+      }
+      #canvasGridContainer.view-canvas .cell-4,
+      #canvasGridContainer.view-canvas .cell-3 {
+        flex: 1;
+        min-width: 0;
+      }
+      #canvasGridContainer.view-canvas .cell-1 {
+        grid-column: span 2 / span 2;
+        grid-row: 1 / 2;
+        min-width: 0;
+      }
+      #canvasGridContainer.view-canvas .cell-9 {
+        grid-column: span 5 / span 5;
+        grid-row: 2 / 3;
+        min-width: 0;
+      }
+      #canvasGridContainer.view-canvas .cell-5 {
+        grid-column: span 5 / span 5;
+        grid-row: 2 / 3;
+        min-width: 0;
+      }
+    }
+
+    /* Popover transition */
+    #ollaHoverPopover {
+      transition: opacity 0.2s var(--ease-hotpot), transform 0.2s var(--ease-hotpot);
+    }
+    #ollaHoverPopover.popover-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px) scale(0.97);
+    }
+    #ollaHoverPopover.popover-visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    /* ============================================================
+       DEDICATED PDF EXPORT MODE (2 Exact Landscape Pages)
+       Page 1: Executive Summary + Full 9-Block Rectangular Canvas
+       Page 2: Narrative Report (1-9) + Chef Recommendations
+       ============================================================ */
+    #exportPdfContainer.pdf-exporting {
+      width: 1060px !important;
+      max-width: 1060px !important;
+      margin: 0 !important;
+      padding: 8px 14px !important;
+      background-color: #FAF5EE !important;
+      display: block !important;
+      box-sizing: border-box !important;
+    }
+    #exportPdfContainer.pdf-exporting .no-print {
+      display: none !important;
+    }
+    #exportPdfContainer.pdf-exporting #pdfPage1Wrapper {
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      break-after: page !important;
+      page-break-after: always !important;
+    }
+    #exportPdfContainer.pdf-exporting #pdfExecSummaryCard {
+      padding: 8px 14px !important;
+      margin-bottom: 8px !important;
+      border-radius: 14px !important;
+    }
+    #exportPdfContainer.pdf-exporting #pdfExecSummaryCard p {
+      font-size: 10.5px !important;
+      line-height: 1.32 !important;
+    }
+    #exportPdfContainer.pdf-exporting #pdfCanvasSection {
+      margin-top: 0 !important;
+    }
+    #exportPdfContainer.pdf-exporting #pdfCanvasHeader {
+      margin-bottom: 6px !important;
+    }
+    #exportPdfContainer.pdf-exporting #pdfCanvasHeader h3 {
+      font-size: 15px !important;
+    }
+    #exportPdfContainer.pdf-exporting #hotpotOuterWrapper {
+      max-width: 100% !important;
+      width: 100% !important;
+    }
+    #exportPdfContainer.pdf-exporting #canvasGridContainer {
+      display: grid !important;
+      grid-template-columns: repeat(10, minmax(0, 1fr)) !important;
+      gap: 5px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 !important;
+      aspect-ratio: auto !important;
+      border: none !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      overflow: visible !important;
+    }
+    #exportPdfContainer.pdf-exporting .cavity-scroll {
+      overflow: visible !important;
+      max-height: none !important;
+      padding-right: 0 !important;
+    }
+    #exportPdfContainer.pdf-exporting .cell-8,
+    #exportPdfContainer.pdf-exporting .cell-2,
+    #exportPdfContainer.pdf-exporting .cell-1 {
+      grid-column: span 2 / span 2 !important;
+      grid-row: 1 / 2 !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+      padding: 6px 7px !important;
+      border-radius: 10px !important;
+      overflow: visible !important;
+    }
+    #exportPdfContainer.pdf-exporting .col-7-6,
+    #exportPdfContainer.pdf-exporting .col-4-3 {
+      grid-column: span 2 / span 2 !important;
+      grid-row: 1 / 2 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 5px !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+      border: none !important;
+      padding: 0 !important;
+      overflow: visible !important;
+    }
+    #exportPdfContainer.pdf-exporting .cell-7,
+    #exportPdfContainer.pdf-exporting .cell-6,
+    #exportPdfContainer.pdf-exporting .cell-4,
+    #exportPdfContainer.pdf-exporting .cell-3 {
+      width: 100% !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+      padding: 6px 7px !important;
+      border-radius: 10px !important;
+      border: 1px solid #E6D7C3 !important;
+      overflow: visible !important;
+    }
+    #exportPdfContainer.pdf-exporting .cell-9,
+    #exportPdfContainer.pdf-exporting .cell-5 {
+      grid-column: span 5 / span 5 !important;
+      grid-row: 2 / 3 !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+      padding: 6px 8px !important;
+      border-radius: 10px !important;
+      border: 1px solid #E6D7C3 !important;
+      overflow: visible !important;
+    }
+    #exportPdfContainer.pdf-exporting .hotpot-cavity {
+      transform: none !important;
+      box-shadow: none !important;
+    }
+    #exportPdfContainer.pdf-exporting .hotpot-cavity > div > div:first-child {
+      margin-bottom: 4px !important;
+      padding-bottom: 3px !important;
+    }
+    #exportPdfContainer.pdf-exporting .cavity-badge {
+      width: 16px !important;
+      height: 16px !important;
+      font-size: 9px !important;
+    }
+    #exportPdfContainer.pdf-exporting .hotpot-cavity ul {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 2.5px !important;
+    }
+    #exportPdfContainer.pdf-exporting .hotpot-cavity li,
+    #exportPdfContainer.pdf-exporting .hotpot-cavity span,
+    #exportPdfContainer.pdf-exporting .hotpot-cavity p {
+      font-size: 8.5px !important;
+      line-height: 1.24 !important;
+      word-break: break-word !important;
+      overflow-wrap: anywhere !important;
+    }
+    #exportPdfContainer.pdf-exporting .hotpot-cavity h4 {
+      font-size: 8.5px !important;
+    }
+
+    /* Page 2: Narrative Report (Blocks 1-9 + Chef Recommendations) */
+    #exportPdfContainer.pdf-exporting #pdfPage2Wrapper {
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 12px 16px !important;
+      border-radius: 16px !important;
+      break-before: page !important;
+      page-break-before: always !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
+    #exportPdfContainer.pdf-exporting #narrativeBlocksGrid {
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+      width: 100% !important;
+    }
+    #exportPdfContainer.pdf-exporting .narrative-card,
+    #exportPdfContainer.pdf-exporting #narrativeBlocksGrid > div {
+      padding: 8px 10px !important;
+      min-width: 0 !important;
+      overflow: visible !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
+    #exportPdfContainer.pdf-exporting #narrativeBlocksGrid p {
+      font-size: 9px !important;
+      line-height: 1.28 !important;
+    }
+    #exportPdfContainer.pdf-exporting #pdfChefAdviceBox {
+      padding: 10px 14px !important;
+      margin-top: 8px !important;
+    }
+    #exportPdfContainer.pdf-exporting #pdfChefAdviceBox li {
+      font-size: 9px !important;
+      line-height: 1.28 !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-hotpot-chili selection:text-white">
+
+  <!-- STICKY HEADER -->
+  <header class="no-print sticky top-0 z-40 bg-hotpot-bg/90 backdrop-blur-md border-b border-hotpot-border/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <!-- Brand Identity + Chopsticks Hotpot SVG Logo -->
+      <a href="#top" onclick="resetToHero(event)" class="flex items-center space-x-3 group">
+        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-hotpot-card border border-hotpot-border shadow-sm flex items-center justify-center p-1 group-hover:scale-105 transition-transform">
+          <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="The business hotpot logo">
+            <!-- Rising steam -->
+            <path d="M40 24C37 19 42 15 39 10" stroke="#C24B30" stroke-width="3" stroke-linecap="round" class="steam-1"/>
+            <path d="M54 20C51 15 56 11 53 6" stroke="#D39B3B" stroke-width="3" stroke-linecap="round" class="steam-2"/>
+            <!-- Pot stand -->
+            <path d="M34 94L28 104C27 106 28.5 108 31 108H89C91.5 108 93 106 92 104L86 94H34Z" fill="#231F20"/>
+            <!-- Broth & ingredients -->
+            <ellipse cx="60" cy="60" rx="38" ry="13" fill="#C28135"/>
+            <!-- Greens -->
+            <path d="M32 58C30 48 39 42 47 47C52 40 64 41 66 51L56 61H32V58Z" fill="#8BA83A"/>
+            <!-- Tofu cube -->
+            <path d="M34 52L45 48L54 52V61L43 65L34 61V52Z" fill="#F5E6C8"/>
+            <path d="M34 52L45 48L54 52L43 56L34 52Z" fill="#D9A86C"/>
+            <!-- Shiitake mushrooms -->
+            <ellipse cx="42" cy="63" rx="9" ry="5.5" fill="#5D3722"/>
+            <path d="M39 61.5L45 64.5M45 61.5L39 64.5" stroke="#E5C89B" stroke-width="1.6" stroke-linecap="round"/>
+            <ellipse cx="58" cy="60" rx="8.5" ry="5" fill="#5D3722"/>
+            <path d="M55 58.5L61 61.5M61 58.5L55 61.5" stroke="#E5C89B" stroke-width="1.6" stroke-linecap="round"/>
+            <!-- Noodles -->
+            <path d="M74 36C74 47 71 54 74 62C77 68 91 67 90 59C89 53 79 54 78 60" stroke="#F8E7C2" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M79 37C79 48 77 56 81 63C85 68 95 65 93 58" stroke="#EED39A" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- Meat slices -->
+            <path d="M44 68C48 63 60 64 66 69C69 72 62 74 51 73C44 72 41 70 44 68Z" fill="#C24B30"/>
+            <path d="M62 65C68 60 80 61 84 67C86 70 76 72 67 70L62 65Z" fill="#9E3820"/>
+            <!-- Lifted meat -->
+            <path d="M59 27C64 23 73 25 75 31C76 37 77 44 72 48C67 51 62 49 62 43C62 37 56 32 59 27Z" fill="#C24B30"/>
+            <path d="M63 31C66 33 67 39 65 44" stroke="#E89E84" stroke-width="2" stroke-linecap="round"/>
+            <!-- Chopsticks -->
+            <path d="M56 35L106 16" stroke="#9C5A1E" stroke-width="4" stroke-linecap="round"/>
+            <path d="M57 40L109 25" stroke="#B56B27" stroke-width="4.2" stroke-linecap="round"/>
+            <!-- Charcoal Pot Bowl -->
+            <path d="M24 61C24 83 39 96 60 96C81 96 96 83 96 61C84 69 36 69 24 61Z" fill="#2B282A"/>
+            <!-- Side Handles -->
+            <path d="M25 56H18C14 56 13 66 19 67L26 68" fill="#2B282A"/>
+            <path d="M95 56H102C106 56 107 66 101 67L94 68" fill="#2B282A"/>
+            <!-- Rim highlight -->
+            <path d="M35 67C43 69 51 70 59 70" stroke="#625E62" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <h1 class="font-display text-lg sm:text-2xl font-extrabold tracking-tight text-hotpot-roast">
+              The business <span class="text-hotpot-chili">hotpot</span>
+            </h1>
+            <span class="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-hotpot-sesameLight text-hotpot-roast border border-hotpot-sesame/40">
+              9 Cavidades · IA
+            </span>
+          </div>
+          <p class="hidden sm:block text-xs text-hotpot-broth font-medium">
+            Donde los modelos de negocio se cocinan a fuego lento entre socios y amigos.
+          </p>
+        </div>
+      </a>
+
+      <!-- Right Action Buttons -->
+      <div class="flex items-center space-x-2 sm:space-x-3">
+        <button type="button" onclick="openApiKeyModal()" class="hotpot-interactive inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-hotpot-card border border-hotpot-border text-xs font-bold text-hotpot-roast hover:border-hotpot-chili">
+          <i data-lucide="key-round" class="w-3.5 h-3.5 text-hotpot-chili"></i>
+          <span id="apiKeyNavLabel">API Key</span>
+        </button>
+
+        <button type="button" onclick="openGithubModal()" class="hotpot-interactive inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-hotpot-card border border-hotpot-border text-xs font-bold text-hotpot-roast hover:border-hotpot-sesame">
+          <i data-lucide="github" class="w-3.5 h-3.5 text-hotpot-broth"></i>
+          <span class="hidden sm:inline">GitHub Pages</span>
+        </button>
+
+        <button type="button" onclick="resetToHero(event)" class="hotpot-interactive inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-hotpot-chili text-white text-xs font-bold shadow-sm hover:bg-hotpot-chiliDark">
+          <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+          <span>Nueva Olla</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main id="top" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+    <!-- ============================================================
+         SECTION 1: HERO & IDEA INPUT
+         ============================================================ -->
+    <section id="heroSection" class="max-w-3xl mx-auto space-y-8">
+      <div class="text-center space-y-4">
+        <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-hotpot-sesameLight/80 border border-hotpot-sesame/40 text-xs font-bold text-hotpot-roast">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-hotpot-chili"></i>
+          <span>Inspirado en la olla de 9 compartimentos de Chongqing</span>
+        </div>
+
+        <h2 class="font-display text-3xl sm:text-5xl font-extrabold text-hotpot-roast tracking-tight leading-tight">
+          Sirve tu idea en la mesa y cocina tus <span class="text-hotpot-chili">9 bloques</span>
+        </h2>
+
+        <p class="text-hotpot-broth text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+          Describe tu proyecto como si lo platicaras con socios o amigos frente a un hot pot caliente. Nuestra IA estructurará los 9 bloques del Business Model Canvas en su orden metodológico exacto (1 al 9) listo para editar y descargar en PDF.
+        </p>
+      </div>
+
+      <!-- Idea Input Card -->
+      <div class="bg-hotpot-card rounded-3xl border-2 border-hotpot-border shadow-xl p-5 sm:p-8 space-y-5">
+        <div class="flex items-center justify-between">
+          <label for="businessIdeaInput" class="font-bold text-sm text-hotpot-roast flex items-center space-x-2">
+            <i data-lucide="utensils" class="w-4 h-4 text-hotpot-chili"></i>
+            <span>¿Qué idea de negocio vamos a cocinar hoy?</span>
+          </label>
+          <span class="text-[11px] font-semibold text-hotpot-broth">Orden exacto 1 → 9</span>
+        </div>
+
+        <textarea
+          id="businessIdeaInput"
+          rows="4"
+          class="w-full rounded-2xl bg-hotpot-bg/60 border border-hotpot-border p-4 text-sm text-hotpot-roast placeholder-hotpot-broth/50 focus:outline-none focus:border-hotpot-chili focus:ring-2 focus:ring-hotpot-chili/20 transition-all"
+          placeholder="Ejemplo: Una cafetería de especialidad con cabinas privadas insonorizadas y coworking flexible por hora para freelancers, emprendedores y estudiantes en zonas universitarias..."
+        ></textarea>
+
+        <!-- Quick Sample Chips -->
+        <div class="space-y-2">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-hotpot-broth/80">Recetas rápidas de ejemplo:</p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="fillSampleIdea('coworking')" class="hotpot-interactive text-xs font-semibold px-3 py-1.5 rounded-xl bg-hotpot-bg border border-hotpot-border text-hotpot-roast hover:border-hotpot-chili">
+              ☕ Café de especialidad + Coworking
+            </button>
+            <button type="button" onclick="fillSampleIdea('nutri')" class="hotpot-interactive text-xs font-semibold px-3 py-1.5 rounded-xl bg-hotpot-bg border border-hotpot-border text-hotpot-roast hover:border-hotpot-chili">
+              🥗 Kits saludables + Nutriólogos IA
+            </button>
+            <button type="button" onclick="fillSampleIdea('saas')" class="hotpot-interactive text-xs font-semibold px-3 py-1.5 rounded-xl bg-hotpot-bg border border-hotpot-border text-hotpot-roast hover:border-hotpot-chili">
+              🚀 Plataforma B2B de logística verde
+            </button>
+          </div>
+        </div>
+
+        <!-- Generate Button -->
+        <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p class="text-xs text-hotpot-broth flex items-center space-x-1.5">
+            <i data-lucide="info" class="w-3.5 h-3.5 text-hotpot-sesame"></i>
+            <span>Sin API Key funciona en <strong>Modo Demo Inteligente</strong> instantáneo.</span>
+          </p>
+
+          <button
+            type="button"
+            id="generateBtn"
+            onclick="generateCanvasModel()"
+            class="hotpot-interactive w-full sm:w-auto inline-flex items-center justify-center space-x-2.5 px-7 py-3.5 rounded-2xl bg-hotpot-chili text-white font-extrabold text-sm shadow-lg hover:bg-hotpot-chiliDark"
+          >
+            <i data-lucide="flame" class="w-4 h-4"></i>
+            <span>Cocinar Modelo Canvas</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 2: LOADING STATE
+         ============================================================ -->
+    <section id="loadingSection" class="hidden max-w-xl mx-auto py-20 text-center space-y-5">
+      <div class="w-20 h-20 mx-auto rounded-3xl bg-hotpot-card border-2 border-hotpot-chili/40 shadow-lg flex items-center justify-center">
+        <i data-lucide="flame" class="w-10 h-10 text-hotpot-chili animate-bounce"></i>
+      </div>
+      <h3 class="font-display text-2xl font-extrabold text-hotpot-roast">Cocinando tu modelo a fuego lento...</h3>
+      <p class="text-sm text-hotpot-broth">Distribuyendo los ingredientes estratégicos en las 9 cavidades del Business Model Canvas.</p>
+    </section>
+
+    <!-- ============================================================
+         SECTION 3: RESULTS WORKSPACE (OLLA VIEW / CANVAS VIEW + PDF)
+         ============================================================ -->
+    <section id="resultsSection" class="hidden space-y-8">
+
+      <!-- Top Action Toolbar -->
+      <div class="no-print bg-hotpot-card p-5 sm:p-6 rounded-3xl border border-hotpot-border shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div class="space-y-1">
+          <div class="inline-flex items-center space-x-2 text-[11px] font-extrabold uppercase tracking-wider text-hotpot-chili">
+            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+            <span>Modelo Listo en Mesa</span>
+          </div>
+          <h2 id="resultBusinessTitle" class="font-display text-2xl sm:text-3xl font-extrabold text-hotpot-roast" contenteditable="false">
+            Título del Negocio
+          </h2>
+          <p id="resultTagline" class="text-sm text-hotpot-broth font-medium" contenteditable="false">
+            Propuesta corta del proyecto
+          </p>
+        </div>
+
+        <!-- Controls: View Switcher + Edit Mode + Download PDF -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- View Toggle: Vista Olla vs Vista Canvas -->
+          <div class="hidden lg:inline-flex items-center p-1 rounded-2xl bg-hotpot-bg border border-hotpot-border">
+            <button type="button" id="btnViewOlla" onclick="setCanvasView('olla')" class="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-hotpot-chili text-white shadow-sm transition-all">
+              <i data-lucide="circle-dot" class="w-3.5 h-3.5"></i>
+              <span>Vista Olla</span>
+            </button>
+            <button type="button" id="btnViewCanvas" onclick="setCanvasView('canvas')" class="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-hotpot-broth hover:text-hotpot-roast transition-all">
+              <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+              <span>Vista Canvas</span>
+            </button>
+          </div>
+
+          <button type="button" id="toggleEditBtn" onclick="toggleEditMode()" class="hotpot-interactive inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-2xl bg-hotpot-bg border border-hotpot-border text-xs font-bold text-hotpot-roast hover:border-hotpot-sesame">
+            <i data-lucide="pencil" class="w-3.5 h-3.5 text-hotpot-sesame"></i>
+            <span id="editBtnLabel">Editar Textos</span>
+          </button>
+
+          <button type="button" id="downloadPdfBtn" onclick="downloadPDF()" class="hotpot-interactive inline-flex items-center space-x-2 px-5 py-2.5 rounded-2xl bg-hotpot-roast text-[#FAF5EE] text-xs font-extrabold shadow-md hover:bg-hotpot-chili">
+            <i data-lucide="download" class="w-4 h-4 text-hotpot-sesame"></i>
+            <span>Descargar PDF Horizontal</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- CONTAINER TO EXPORT TO PDF -->
+      <div id="exportPdfContainer" class="space-y-8">
+        
+        <!-- PDF PAGE 1 WRAPPER: Header + Executive Summary + Full 9-Block Canvas -->
+        <div id="pdfPage1Wrapper" class="space-y-6">
+          <!-- Header visible primarily in PDF / Print -->
+          <div class="hidden print:block border-b-2 border-hotpot-chili pb-4 mb-4">
+            <div class="flex justify-between items-center">
+              <div>
+                <h1 class="font-display text-2xl font-extrabold text-hotpot-roast">The business <span class="text-hotpot-chili">hotpot</span></h1>
+                <p class="text-xs text-hotpot-broth">Donde los modelos de negocio se cocinan a fuego lento entre socios y amigos.</p>
+              </div>
+              <div class="text-right text-xs text-hotpot-broth font-semibold">
+                <span id="pdfDate"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- EXECUTIVE SUMMARY CARD -->
+          <div id="pdfExecSummaryCard" class="narrative-card bg-hotpot-card p-6 rounded-3xl border border-hotpot-border shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between border-b border-hotpot-border/60 pb-2.5">
+              <div class="flex items-center space-x-2 text-hotpot-roast font-extrabold text-sm">
+                <i data-lucide="sparkles" class="w-4 h-4 text-hotpot-chili"></i>
+                <span>Resumen Ejecutivo del Modelo</span>
+              </div>
+              <span class="text-[11px] font-semibold text-hotpot-broth">Visión General</span>
+            </div>
+            <p id="resultExecutiveSummary" class="text-hotpot-roast/90 text-sm leading-relaxed" contenteditable="false">
+              Cargando descripción...
+            </p>
+          </div>
+
+          <!-- BUSINESS MODEL CANVAS GRID (9 CAVIDADES EN ORDEN ESTRICTO 1 AL 9) -->
+          <div id="pdfCanvasSection" class="space-y-4">
+            <div id="pdfCanvasHeader" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h3 class="font-display text-xl font-extrabold text-hotpot-roast flex items-center space-x-2">
+                <i data-lucide="flame" class="w-5 h-5 text-hotpot-chili"></i>
+                <span id="canvasSectionHeading">La Olla de 9 Cavidades (Vista Olla de Chongqing)</span>
+              </h3>
+              <div class="flex items-center space-x-2 text-xs text-hotpot-broth font-medium">
+                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-hotpot-sesame text-hotpot-roast font-extrabold text-[10px]">1</span>
+                <span>→</span>
+                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-hotpot-sesame text-hotpot-roast font-extrabold text-[10px]">9</span>
+                <span>Orden exacto del Business Model Canvas</span>
+              </div>
+            </div>
+
+            <!-- OUTER WRAPPER FOR CIRCULAR POT HANDLES & STEAM -->
+            <div id="hotpotOuterWrapper" class="relative mx-auto max-w-[1080px]">
+              
+              <!-- Rising Steam Above Circular Pot (Olla View Only) -->
+              <div id="potSteamDecor" class="no-print hidden lg:flex justify-center items-end space-x-14 h-12 -mb-2 pointer-events-none select-none">
+                <div class="w-7 h-10 rounded-full bg-gradient-to-t from-hotpot-chili/25 to-transparent blur-sm vapor-column-1"></div>
+                <div class="w-9 h-12 rounded-full bg-gradient-to-t from-hotpot-sesame/30 to-transparent blur-sm vapor-column-2"></div>
+                <div class="w-7 h-10 rounded-full bg-gradient-to-t from-hotpot-chili/25 to-transparent blur-sm vapor-column-3"></div>
+              </div>
+
+              <!-- Left & Right Terracotta Handles (Olla View Only) -->
+              <div id="potHandleLeft" class="no-print hidden lg:block absolute left-[18px] top-1/2 -translate-y-1/2 w-10 h-28 rounded-l-full border-[7px] border-hotpot-chili border-r-0 pointer-events-none"></div>
+              <div id="potHandleRight" class="no-print hidden lg:block absolute right-[18px] top-1/2 -translate-y-1/2 w-10 h-28 rounded-r-full border-[7px] border-hotpot-chili border-l-0 pointer-events-none"></div>
+
+              <!-- 9-BLOCK CANVAS CONTAINER -->
+              <div id="canvasGridContainer" class="view-olla grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                <!-- 8. SOCIOS CLAVE (Left Full Column) -->
+                <div data-block="key_partners" class="hotpot-cavity cell-8 bg-hotpot-card rounded-3xl border border-hotpot-border p-4 flex flex-col justify-between">
+                  <div class="flex flex-col h-full min-h-0">
+                    <div class="flex items-center justify-between border-b border-hotpot-border/60 pb-2 mb-2.5 shrink-0">
+                      <div class="flex items-center space-x-2 min-w-0">
+                        <span class="cavity-badge w-6 h-6 rounded-full bg-hotpot-sesame text-hotpot-roast font-extrabold text-xs flex items-center justify-center shrink-0">8</span>
+                        <h4 class="font-extrabold text-xs uppercase tracking-wide text-hotpot-roast truncate">Socios Clave</h4>
+                      </div>
+                      <i data-lucide="handshake" class="w-4 h-4 text-hotpot-broth shrink-0"></i>
+                    </div>
+                    <ul id="list_key_partners" class="cavity-scroll flex-1 overflow-y-auto space-y-2 text-xs text-hotpot-roast/90 pr-1"></ul>
+                  </div>
+                  <button type="button" onclick="addBullet('key_partners')" class="no-print mt-2 pt-1.5 border-t border-hotpot-border/40 text-[11px] font-bold text-hotpot-chili hover:underline flex items-center space-x-1 shrink-0">
+                    <i data-lucide="plus" class="w-3 h-3"></i><span>Añadir</span>
+                  </button>
+                </div>
+
+                <!-- STACK: 7. ACTIVIDADES CLAVE + 6. RECURSOS CLAVE -->
+                <div class="col-7-6 flex flex-col gap-4">
+                  <!-- 7. ACTIVIDADES CLAVE -->
+                  <div data-block="key_activities" class="hotpot-cavity cell-7 bg-hotpot-card rounded-3xl border border-hotpot-border p-4 flex flex-col justify-between">
+                    <div class="flex flex-col h-full min-h-0">
+                      <div class="flex items-center justify-between border-b border-hotpot-border/60 pb-2 mb-2.5 shrink-0">
+                        <div class="flex items-center space-x-2 min-w-0">
+                          <span class="cavity-badge w-6 h-6 rounded-full bg-hotpot-sesame text-hotpot-roast font-extrabold text-xs flex items-center justify-center shrink-0">7</span>
+                          <h4 class="font-extrabold text-xs uppercase tracking-wide text-hotpot-roast truncate">Actividades Clave</h4>
+                        </div>
+                        <i data-lucide="flame" class="w-4 h-4 text-hotpot-chili shrink-0"></i>
+                      </div>
+                      <ul id="list_key_activities" class="cavity-scroll flex-1 overflow-y-auto space-y-2 text-xs text-hotpot-roast/90 pr-1"></ul>
+                    </div>
+                    <button type="button" onclick="addBullet('key_activities')" class="no-print mt-2 pt-1.5 border-t border-hotpot-border/40 text-[11px] font-bold text-hotpot-chili hover:underline flex items-center space-x-1 shrink-0">
+                      <i data-lucide="plus" class="w-3 h-3"></i><span>Añadir</span>
+                    </button>
+                  </div>
+
+                  <!-- 6. RECURSOS CLAVE -->
+                  <div data-block="key_resources" class="hotpot-cavity cell-6 bg-hotpot-card rounded-3xl border border-hotpot-border p-4 flex flex-col justify-between">
+                    <div class="flex flex-col h-full min-h-0">
+                      <div class="flex items-center justify-between border-b border-hotpot-border/60 pb-2 mb-2.5 shrink-0">
+                        <div class="flex items-center space-x-2 min-w-0">
+                          <span class="cavity-badge w-6 h-6 rounded-full bg-hotpot-sesame text-hotpot-roast font-extrabold text-xs flex items-center justify-center shrink-0">6</span>
+                          <h4 class="font-extrabold text-xs uppercase tracking-wide text-hotpot-roast truncate">Recursos Clave</h4>
+                        </div>
+                        <i data-lucide="box" class="w-4 h-4 text-hotpot-broth shrink-0"></i>
+                      </div>
+                      <ul id="list_key_resources" class="cavity-scroll flex-1 overflow-y-auto space-y-2 text-xs text-hotpot-roast/90 pr-1"></ul>
+                    </div>
+                    <button type="button" onclick="addBullet('key_resources')" class="no-print mt-2 pt-1.5 border-t border-hotpot-border/40 text-[11px] font-bold text-hotpot-chili hover:underline flex items-center space-x-1 shrink-0">
+                      <i data-lucide="plus" class="w-3 h-3"></i><span>Añadir</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 2. PROPUESTA DE VALOR (Center Hero Compartment) -->
+                <div data-block="value_propositions" class="hotpot-cavity cell-2 bg-hotpot-chili text-[#FAF5EE] rounded-3xl border border-hotpot-chiliDark p-4 flex flex-col justify-between">
+                  <div class="flex flex-col h-full min-h-0">
+                    <div class="flex items-center justify-between border-b border-white/20 pb-2 mb-2.5 shrink-0">
+                      <div class="flex items-center space-x-2 min-w-0">
+                        <span class="cavity-badge w-6 h-6 rounded-full bg-hotpot-sesame text-hotpot-roast font-extrabold text-xs flex items-center justify-center shrink-0">2</span>
+                        <h4 class="font-extrabold text-xs uppercase tracking-wide text-white truncate">Propuesta de Valor</h4>
+                      </div>
+                      <i data-lucide="award" class="w-4 h-4 text-hotpot-sesame shrink-0"></i>
+                    </div>
+                    <ul id="list_value_propositions" class="cavity-scroll flex-1 overflow-y-auto space-y-2 text-xs text-[#FAF5EE]/95 pr-1"></ul>
+                  </div>
+                  <button type="button" onclick="addBullet('value_propositions')" class="no-print mt-2 pt-1.5 border-t border-white/20 text-[11px] font-bold text-hotpot-sesameLight hover:underline flex items-center space-x-1 shrink-0">
+                    <i data-lucide="plus" class="w-3 h-3"></i><span>Añadir</span>
+                  </button>
+                </div>
+
+                <!-- STACK: 4. RELACIONES CON CLIENTES + 3. CANALES -->
+                <div class="col-4-3 flex flex-col gap-4">
+                  <!-- 4. RELACIONES CON CLIENTES -->
+                  <div data-block="customer_relationships" class="hotpot-cavity cell-4 bg-hotpot-card rounded-3xl border border-hotpot-border p-4 flex flex-col justify-between">
+                    <div class="flex flex-col h-full min-h-0">
+                      <div class="flex items-center justify-between border-b border-hotpot-border/60 pb-2 mb-2.5 shrink-0">
+                        <div class="flex items-center space-x-2 min-w-0">
+                          <span class="cavity-badge w-6 h-6 rounded-full bg-hotpot-sesame text-hotpot-roast font-extrabold text-xs flex items-center justify-center shrink-0">4</span>
+                          <h4 class="font-extrabold text-xs uppercase tracking-wide text-hotpot-roast truncate">Relaciones con Clientes</h4>
+                        </div>
+                        <i data-lucide="heart" class="w-4 h-4 text-hotpot-chili shrink-0"></i>
+                      </div>
+                      <ul id="list_customer_relationships" class="cavity-scroll flex-1 overflow-y-auto space-y-2 text-xs text-hotpot-roast/90 pr-1"></ul>
+                    </div>
+                    <button type="button" onclick="addBullet('customer_relationships')" class="no-print mt-2 pt-1.5 border-t border-hotpot-border/40 text-[11px] font-bold text-hotpot-chili hover:underline flex items-center space-x-1 shrink-0">
+                      <i data-lucide="plus" class="w-3 h-3"></i><span>Añadir</span>
+                    </button>
+                  </div>
+
+                  <!-- 3. CANALES -->
+                  <div data-block="channels" class="hotpot-cavity cell-3 bg-hotpot-card rounded-3xl border border-hotpot-border p-4 flex flex-col justify-between">
+                    <div class="flex flex-col h-full min-h-0">
+                      <div class="flex items-center justify-between border-b border-hotpot-border/60 pb-2 mb-2.5 shrink-0">
+                        <div class="flex items-center space-x-2 min-w-0">
+                          <span class="cavity-badge w-6 h-6 rounded-full bg-hotpot-sesame text-hotpot-roast font-extrabold text-xs flex items-center justify-center shrink-0">3</span>
+                          <h4 class="font-extrabold text-xs uppercase tracking-wide text-hotpot-roast truncate">Canales</h4>
+                        </div>
+                        <i data-lucide="send" class="w-4 h-4 text-hotpot-broth shrink-0"></i>
+                      </div>
+                      <ul id="list_channels" class="cavity-scroll flex-1 overflow-y-auto space-y-2 text-xs text-hotpot-roast/90 pr-1"></ul>
+                    </div>
+                    <button type="button" onclick="addBullet('channels')" class="no-print mt-2 pt-1.5 border-t border-hotpot-border/40 text-[11px] font-bold text-hotpot-chili hover:underline flex items-center space-x-1 shrink-0">
+                      <i data-lucide="plus" class="w-3 h-3"></i><span>Añadir</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 1. SEGMENTOS DE CLIENTES (Right Full Column) -->
+                <div data-block="customer_segments" class="hotpot-cavity cell-1 bg-hotpot-card rounded-3xl border border-hotpot-border p-4 flex flex-col justify-between">
+                  <div class="flex flex-col h-full min-h-0">
+                    <div class="flex items-center justify-between border-b border-hotpot-border/60 pb-2 mb-2.5 shrink-0">
+                      <div class="flex items-center space-x-2 min-w-0">
+                        <span class="cavity-badge w-6 h-6 rounded-full bg-hotpot-sesame text-hotpot-roast font-extrabold text-xs flex items-center justify-center shrink-0">1</span>
+                        <h4 class="font-extrabold text-xs uppercase tracking-wide text-hotpot-roast truncate">Segmentos de Clientes</h4>
+                      </div>
+                      <i data-lucide="users" class="w-4 h-4 text-hotpot-broth shrink-0"></i>
+                    </div>
+                    <ul id="list_customer_segments" class="cavity-scroll flex-1 overflow-y-auto space-y-2 text-xs text-hotpot-roast/90 pr-1"></ul>
+                  </div>
+                  <button type="button" onclick="addBullet('customer_segments')" class="no-print mt-2 pt-1.5 border-t border-hotpot-border/40 text-[11px] font-bold text-hotpot-chili hover:underline flex items-center space-x-1 shrink-0">
+                    <i data-lucide="plus" class="w-3 h-3"></i><span>Añadir</span>
+                  </button>
+                </div>
+
+                <!-- 9. ESTRUCTURA DE COSTES (Bottom Left Half) -->
+                <div data-block="cost_structure" class="hotpot-cavity cell-9 bg-hotpot-card rounded-3xl border border-hotpot-border p-4 flex flex-col justify-between">
+                  <div class="flex flex-col h-full min-h-0">
+                    <div class="flex items-center justify-between border-b border-hotpot-border/60 pb-2 mb-2.5 shrink-0">
+                      <div class="flex items-center space-x-2 min-w-0">
+                        <span class="cavity-badge w-6 h-6 rounded-full bg-hotpot-sesame text-hotpot-roast font-extrabold text-xs flex items-center justify-center shrink-0">9</span>
+                        <h4 class="font-extrabold text-xs uppercase tracking-wide text-hotpot-roast truncate">Estructura de Costes</h4>
+                      </div>
+                      <i data-lucide="receipt" class="w-4 h-4 text-hotpot-broth shrink-0"></i>
+                    </div>
+                    <ul id="list_cost_structure" class="cavity-scroll flex-1 overflow-y-auto space-y-2 text-xs text-hotpot-roast/90 pr-1"></ul>
+                  </div>
+                  <button type="button" onclick="addBullet('cost_structure')" class="no-print mt-2 pt-1.5 border-t border-hotpot-border/40 text-[11px] font-bold text-hotpot-chili hover:underline flex items-center space-x-1 shrink-0">
+                    <i data-lucide="plus" class="w-3 h-3"></i><span>Añadir</span>
+                  </button>
+                </div>
+
+                <!-- 5. FUENTES DE INGRESOS (Bottom Right Half) -->
+                <div data-block="revenue_streams" class="hotpot-cavity cell-5 bg-hotpot-card rounded-3xl border border-hotpot-border p-4 flex flex-col justify-between">
+                  <div class="flex flex-col h-full min-h-0">
+                    <div class="flex items-center justify-between border-b border-hotpot-border/60 pb-2 mb-2.5 shrink-0">
+                      <div class="flex items-center space-x-2 min-w-0">
+                        <span class="cavity-badge w-6 h-6 rounded-full bg-hotpot-sesame text-hotpot-roast font-extrabold text-xs flex items-center justify-center shrink-0">5</span>
+                        <h4 class="font-extrabold text-xs uppercase tracking-wide text-hotpot-roast truncate">Fuentes de Ingresos</h4>
+                      </div>
+                      <i data-lucide="coins" class="w-4 h-4 text-hotpot-sesame shrink-0"></i>
+                    </div>
+                    <ul id="list_revenue_streams" class="cavity-scroll flex-1 overflow-y-auto space-y-2 text-xs text-hotpot-roast/90 pr-1"></ul>
+                  </div>
+                  <button type="button" onclick="addBullet('revenue_streams')" class="no-print mt-2 pt-1.5 border-t border-hotpot-border/40 text-[11px] font-bold text-hotpot-chili hover:underline flex items-center space-x-1 shrink-0">
+                    <i data-lucide="plus" class="w-3 h-3"></i><span>Añadir</span>
+                  </button>
+                </div>
+
+              </div>
+
+              <!-- FLOATING ENLARGED CAVITY CARD (Opens on Hover/Click in Vista Olla so nothing is ever clipped) -->
+              <div id="ollaHoverPopover" class="no-print popover-hidden hidden lg:block fixed z-50 w-[370px] max-w-[90vw] rounded-3xl border-2 border-hotpot-sesame shadow-2xl p-5 bg-hotpot-card text-hotpot-roast">
+                <div class="flex items-center justify-between border-b border-hotpot-border/70 pb-3 mb-3">
+                  <div class="flex items-center space-x-2.5">
+                    <span id="popoverBadge" class="w-7 h-7 rounded-full bg-hotpot-sesame text-hotpot-roast font-extrabold text-xs flex items-center justify-center">1</span>
+                    <h4 id="popoverTitle" class="font-extrabold text-sm uppercase tracking-wide">Bloque</h4>
+                  </div>
+                  <button type="button" onclick="closePopover()" class="p-1 rounded-lg hover:bg-hotpot-bg text-hotpot-broth" title="Cerrar vista ampliada">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <ul id="popoverList" class="space-y-2 text-xs leading-relaxed"></ul>
+                <div class="mt-3 pt-2.5 border-t border-hotpot-border/60 flex items-center justify-between text-[11px]" id="popoverFooter">
+                  <button type="button" id="popoverAddBtn" class="font-bold text-hotpot-chili hover:underline flex items-center space-x-1">
+                    <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                    <span>Añadir ingrediente aquí</span>
+                  </button>
+                  <span id="popoverPinBadge" class="text-[10px] font-semibold opacity-70">Hover activo</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- PDF PAGE 2 WRAPPER: DETAILED NARRATIVE REPORT SECTION (STRICTLY ORDERED 1 TO 9) -->
+        <div id="pdfPage2Wrapper" class="bg-hotpot-card p-6 sm:p-8 rounded-3xl border border-hotpot-border shadow-sm space-y-6">
+          <div class="border-b border-hotpot-border pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display text-xl sm:text-2xl font-extrabold text-hotpot-roast flex items-center space-x-2">
+                <i data-lucide="scroll-text" class="w-5 h-5 text-hotpot-chili"></i>
+                <span>Desarrollo Escrito del Modelo (Secuencia 1 al 9)</span>
+              </h3>
+              <p class="text-hotpot-broth text-xs mt-1">Explicación estratégica detallada siguiendo el flujo exacto del Business Model Canvas</p>
+            </div>
+            <span class="no-print self-start sm:self-auto text-xs bg-hotpot-sesameLight text-hotpot-roast px-3 py-1 rounded-full font-bold border border-hotpot-sesame/40">
+              Guía de Mesa · 1 → 9
+            </span>
+          </div>
+
+          <!-- 9 Sequential Narrative Cards -->
+          <div id="narrativeBlocksGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Dynamically populated 1 through 9 -->
+          </div>
+
+          <!-- Strategic Recommendations Footer Card -->
+          <div id="pdfChefAdviceBox" class="bg-hotpot-roast text-[#FAF5EE] p-5 sm:p-6 rounded-2xl border border-hotpot-sesame/40 space-y-3">
+            <h4 class="font-bold text-hotpot-sesame text-xs uppercase tracking-wider flex items-center space-x-2">
+              <i data-lucide="flame" class="w-4 h-4 text-hotpot-chili"></i>
+              <span>Consejos del Chef para Cocinar este Negocio con Éxito</span>
+            </h4>
+            <ul id="narrative_recommendations" class="space-y-2 text-xs text-[#FAF5EE]/90 list-disc list-inside"></ul>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="no-print border-t border-hotpot-border/80 py-6 text-center text-xs text-hotpot-broth">
+    <p><strong>The business hotpot</strong> · Metodología Business Model Canvas (Secuencia 1 al 9) · Listo para GitHub Pages</p>
+  </footer>
+
+  <!-- ============================================================
+       MODAL: API KEY CONFIGURATION
+       ============================================================ -->
+  <div id="apiKeyModal" class="no-print hidden fixed inset-0 z-50 bg-hotpot-roast/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-hotpot-card rounded-3xl border border-hotpot-border max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-hotpot-border pb-3">
+        <h3 class="font-display text-lg font-extrabold text-hotpot-roast flex items-center space-x-2">
+          <i data-lucide="key-round" class="w-5 h-5 text-hotpot-chili"></i>
+          <span>Configurar Gemini API Key</span>
+        </h3>
+        <button type="button" onclick="closeApiKeyModal()" class="p-1.5 rounded-xl hover:bg-hotpot-bg text-hotpot-broth">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-hotpot-broth leading-relaxed">
+        Ingresa tu clave gratuita de <strong>Google AI Studio</strong> para generar modelos personalizados con Gemini IA. Se guarda localmente en tu navegador.
+      </p>
+      <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." class="w-full rounded-xl bg-hotpot-bg border border-hotpot-border px-3.5 py-2.5 text-sm text-hotpot-roast focus:outline-none focus:border-hotpot-chili" />
+      <div class="flex justify-end space-x-2 pt-2">
+        <button type="button" onclick="clearApiKey()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-hotpot-broth hover:bg-hotpot-bg">Borrar</button>
+        <button type="button" onclick="saveApiKey()" class="px-5 py-2 rounded-xl bg-hotpot-chili text-white text-xs font-extrabold hover:bg-hotpot-chiliDark">Guardar Clave</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL: GITHUB PAGES SINGLE-FILE COPIER
+       ============================================================ -->
+  <div id="githubModal" class="no-print hidden fixed inset-0 z-50 bg-hotpot-roast/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-hotpot-card rounded-3xl border border-hotpot-border max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-hotpot-border pb-3">
+        <h3 class="font-display text-lg font-extrabold text-hotpot-roast flex items-center space-x-2">
+          <i data-lucide="github" class="w-5 h-5 text-hotpot-chili"></i>
+          <span>Publicar en GitHub Pages</span>
+        </h3>
+        <button type="button" onclick="closeGithubModal()" class="p-1.5 rounded-xl hover:bg-hotpot-bg text-hotpot-broth">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <ol class="text-xs text-hotpot-broth space-y-2 list-decimal list-inside leading-relaxed">
+        <li>Haz clic en <strong>Copiar código HTML completo</strong>.</li>
+        <li>Crea un repositorio público en GitHub y sube un archivo llamado <code class="px-1.5 py-0.5 rounded bg-hotpot-bg font-bold text-hotpot-roast">index.html</code> con este código.</li>
+        <li>Activa <strong>Settings → Pages → Deploy from branch (main)</strong> y tu app estará en línea.</li>
+      </ol>
+      <div class="pt-2 flex justify-end space-x-2">
+        <button type="button" onclick="closeGithubModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-hotpot-broth hover:bg-hotpot-bg">Cerrar</button>
+        <button type="button" onclick="copyFullHtmlCode()" class="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-hotpot-chili text-white text-xs font-extrabold hover:bg-hotpot-chiliDark">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          <span>Copiar código HTML completo</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastNotification" class="no-print fixed bottom-5 right-5 z-50 hidden items-center space-x-2.5 px-4 py-3 rounded-2xl bg-hotpot-roast text-[#FAF5EE] text-xs font-bold shadow-xl border border-hotpot-sesame/40">
+    <i data-lucide="flame" class="w-4 h-4 text-hotpot-sesame"></i>
+    <span id="toastMessage">Listo</span>
+  </div>
+
+  <!-- ============================================================
+       APPLICATION LOGIC
+       ============================================================ -->
+  <script>
+    const ORDERED_BLOCKS = [
+      { key: 'customer_segments', num: 1, title: 'Segmentos de Clientes', icon: 'users' },
+      { key: 'value_propositions', num: 2, title: 'Propuesta de Valor', icon: 'award' },
+      { key: 'channels', num: 3, title: 'Canales', icon: 'send' },
+      { key: 'customer_relationships', num: 4, title: 'Relaciones con Clientes', icon: 'heart' },
+      { key: 'revenue_streams', num: 5, title: 'Fuentes de Ingresos', icon: 'coins' },
+      { key: 'key_resources', num: 6, title: 'Recursos Clave', icon: 'box' },
+      { key: 'key_activities', num: 7, title: 'Actividades Clave', icon: 'flame' },
+      { key: 'key_partners', num: 8, title: 'Socios Clave', icon: 'handshake' },
+      { key: 'cost_structure', num: 9, title: 'Estructura de Costes', icon: 'receipt' }
+    ];
+
+    let currentCanvasData = null;
+    let currentView = 'olla';
+    let isEditMode = false;
+    let pinnedPopoverBlock = null;
+    let hoverCloseTimer = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      updateApiKeyIndicator();
+      setupCavityPopoverListeners();
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastNotification');
+      const text = document.getElementById('toastMessage');
+      text.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3200);
+    }
+
+    function updateApiKeyIndicator() {
+      const savedKey = localStorage.getItem('hotpot_gemini_api_key') || '';
+      const label = document.getElementById('apiKeyNavLabel');
+      const input = document.getElementById('geminiApiKeyInput');
+      if (label) {
+        label.textContent = savedKey ? 'API Key ✓' : 'API Key';
+      }
+      if (input && savedKey) {
+        input.value = savedKey;
+      }
+    }
+
+    function openApiKeyModal() {
+      updateApiKeyIndicator();
+      document.getElementById('apiKeyModal').classList.remove('hidden');
+    }
+    function closeApiKeyModal() {
+      document.getElementById('apiKeyModal').classList.add('hidden');
+    }
+    function saveApiKey() {
+      const val = document.getElementById('geminiApiKeyInput').value.trim();
+      if (val) {
+        localStorage.setItem('hotpot_gemini_api_key', val);
+        showToast('Gemini API Key guardada');
+      }
+      updateApiKeyIndicator();
+      closeApiKeyModal();
+    }
+    function clearApiKey() {
+      localStorage.removeItem('hotpot_gemini_api_key');
+      document.getElementById('geminiApiKeyInput').value = '';
+      updateApiKeyIndicator();
+      showToast('API Key eliminada (Modo Demo activo)');
+      closeApiKeyModal();
+    }
+
+    function openGithubModal() {
+      document.getElementById('githubModal').classList.remove('hidden');
+    }
+    function closeGithubModal() {
+      document.getElementById('githubModal').classList.add('hidden');
+    }
+    function copyFullHtmlCode() {
+      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const ta = document.createElement('textarea');
+      ta.value = fullHtml;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Código HTML copiado para GitHub Pages');
+      } catch (e) {
+        showToast('No se pudo copiar automáticamente');
+      }
+      document.body.removeChild(ta);
+      closeGithubModal();
+    }
+
+    function fillSampleIdea(type) {
+      const samples = {
+        coworking: 'Una cafetería de especialidad con cabinas privadas insonorizadas y coworking flexible por hora para freelancers, emprendedores y estudiantes en zonas universitarias.',
+        nutri: 'Una plataforma digital que conecta a usuarios con nutriólogos certificados y chefs locales para diseñar planes semanales personalizados y entregar kits de ingredientes frescos listos para cocinar.',
+        saas: 'Una plataforma SaaS B2B que optimiza rutas de entrega de última milla para comercios locales usando flotillas eléctricas compartidas y analítica predictiva.'
+      };
+      document.getElementById('businessIdeaInput').value = samples[type] || '';
+    }
+
+    function resetToHero(e) {
+      if (e) e.preventDefault();
+      closePopover();
+      document.getElementById('resultsSection').classList.add('hidden');
+      document.getElementById('loadingSection').classList.add('hidden');
+      document.getElementById('heroSection').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setCanvasView(view) {
+      currentView = view;
+      closePopover();
+      const grid = document.getElementById('canvasGridContainer');
+      const btnOlla = document.getElementById('btnViewOlla');
+      const btnCanvas = document.getElementById('btnViewCanvas');
+      const heading = document.getElementById('canvasSectionHeading');
+      const steam = document.getElementById('potSteamDecor');
+      const hLeft = document.getElementById('potHandleLeft');
+      const hRight = document.getElementById('potHandleRight');
+
+      if (view === 'olla') {
+        grid.classList.remove('view-canvas');
+        grid.classList.add('view-olla');
+        btnOlla.className = 'inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-hotpot-chili text-white shadow-sm transition-all';
+        btnCanvas.className = 'inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-hotpot-broth hover:text-hotpot-roast transition-all';
+        heading.textContent = 'La Olla de 9 Cavidades (Vista Olla de Chongqing)';
+        steam.classList.remove('lg:hidden');
+        hLeft.classList.remove('lg:hidden');
+        hRight.classList.remove('lg:hidden');
+      } else {
+        grid.classList.remove('view-olla');
+        grid.classList.add('view-canvas');
+        btnCanvas.className = 'inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-hotpot-chili text-white shadow-sm transition-all';
+        btnOlla.className = 'inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-hotpot-broth hover:text-hotpot-roast transition-all';
+        heading.textContent = 'Tablero Business Model Canvas (Orden 1 al 9)';
+        steam.classList.add('lg:hidden');
+        hLeft.classList.add('lg:hidden');
+        hRight.classList.add('lg:hidden');
+      }
+    }
+
+    async function generateCanvasModel() {
+      const idea = document.getElementById('businessIdeaInput').value.trim();
+      if (!idea) {
+        showToast('Escribe primero una idea de negocio');
+        document.getElementById('businessIdeaInput').focus();
+        return;
+      }
+
+      document.getElementById('heroSection').classList.add('hidden');
+      document.getElementById('resultsSection').classList.add('hidden');
+      document.getElementById('loadingSection').classList.remove('hidden');
+
+      const apiKey = localStorage.getItem('hotpot_gemini_api_key') || '';
+
+      try {
+        let modelData;
+        if (apiKey) {
+          modelData = await fetchGeminiBusinessModel(idea, apiKey);
+        } else {
+          await new Promise(r => setTimeout(r, 750));
+          modelData = buildFallbackModel(idea);
+        }
+        renderWorkspace(modelData);
+      } catch (err) {
+        console.error(err);
+        showToast('Usando Modo Demo Inteligente');
+        renderWorkspace(buildFallbackModel(idea));
+      }
+    }
+
+    async function fetchGeminiBusinessModel(idea, apiKey) {
+      const prompt = `Eres un estratega experto en Business Model Canvas. Analiza esta idea de negocio: "${idea}".
+Devuelve ÚNICAMENTE un JSON válido (sin markdown) con esta estructura exacta en español:
+{
+  "title": "Nombre atractivo del negocio",
+  "tagline": "Frase corta de posicionamiento",
+  "executive_summary": "Resumen ejecutivo de 2-3 líneas explicando el modelo de negocio",
+  "blocks": {
+    "customer_segments": ["4 a 5 puntos"],
+    "value_propositions": ["4 a 5 puntos"],
+    "channels": ["4 a 5 puntos"],
+    "customer_relationships": ["4 a 5 puntos"],
+    "revenue_streams": ["4 a 5 puntos"],
+    "key_resources": ["4 a 5 puntos"],
+    "key_activities": ["4 a 5 puntos"],
+    "key_partners": ["4 a 5 puntos"],
+    "cost_structure": ["4 a 5 puntos"]
+  },
+  "narrative": {
+    "customer_segments": "Párrafo claro explicando el bloque 1",
+    "value_propositions": "Párrafo claro explicando el bloque 2",
+    "channels": "Párrafo claro explicando el bloque 3",
+    "customer_relationships": "Párrafo claro explicando el bloque 4",
+    "revenue_streams": "Párrafo claro explicando el bloque 5",
+    "key_resources": "Párrafo claro explicando el bloque 6",
+    "key_activities": "Párrafo claro explicando el bloque 7",
+    "key_partners": "Párrafo claro explicando el bloque 8",
+    "cost_structure": "Párrafo claro explicando el bloque 9"
+  },
+  "recommendations": ["3 consejos prácticos para validar y escalar este negocio"]
+}`;
+
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        })
+      });
+
+      if (!response.ok) throw new Error('Error en Gemini API');
+      const data = await response.json();
+      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+      return JSON.parse(rawText);
+    }
+
+    function buildFallbackModel(idea) {
+      const lower = idea.toLowerCase();
+      if (lower.includes('café') || lower.includes('cafe') || lower.includes('coworking')) {
+        return {
+          title: 'Brew & Booth Hub',
+          tagline: 'Café de especialidad y cabinas privadas de productividad bajo demanda',
+          executive_summary: 'Un modelo de negocio híbrido que fusiona la cultura del café de especialidad con la infraestructura profesional de un coworking flexible, resolviendo la necesidad de espacios de trabajo privados y café de alta calidad en un solo lugar.',
+          blocks: {
+            customer_segments: [
+              'Freelancers y nómadas digitales',
+              'Trabajadores remotos corporativos',
+              'Pequeños empresarios y emprendedores locales',
+              'Entusiastas del café de especialidad',
+              'Estudiantes de posgrado'
+            ],
+            value_propositions: [
+              'Café de especialidad de origen local y tostado artesanal',
+              'Espacios de trabajo ergonómicos y silenciosos',
+              'Salas de reuniones insonorizadas para total privacidad',
+              'Flexibilidad total con pago por hora o membresías',
+              'Comunidad profesional y networking'
+            ],
+            channels: [
+              'Local físico estratégicamente ubicado',
+              'Aplicación móvil propia para reservas y pedidos',
+              'Redes sociales (Instagram y LinkedIn)',
+              'Google Maps y SEO local',
+              'Alianzas con empresas locales'
+            ],
+            customer_relationships: [
+              'Atención personalizada por baristas-anfitriones',
+              'Gestión de comunidad mediante eventos de networking',
+              'Programa de fidelización por consumo y horas',
+              'Soporte técnico inmediato para usuarios de coworking'
+            ],
+            revenue_streams: [
+              'Venta directa de café y alimentos (F&B)',
+              'Tarifas de uso de coworking por hora',
+              'Alquiler de salas de reuniones insonorizadas',
+              'Membresías mensuales recurrentes',
+              'Venta de café en grano para consumo en casa'
+            ],
+            key_resources: [
+              'Local físico con diseño funcional e insonorización',
+              'Equipamiento de cafetería de alta gama',
+              'Conectividad de fibra óptica de alta velocidad',
+              'Plataforma tecnológica de reservas',
+              'Personal capacitado en hospitalidad y barismo'
+            ],
+            key_activities: [
+              'Preparación y servicio de café de especialidad',
+              'Gestión y mantenimiento del espacio de coworking',
+              'Programación de eventos y talleres',
+              'Marketing y gestión de redes sociales',
+              'Mantenimiento de infraestructura tecnológica'
+            ],
+            key_partners: [
+              'Tostadores de café locales',
+              'Proveedores de mobiliario ergonómico',
+              'Empresas de software de gestión de espacios',
+              'Influencers de productividad y estilo de vida',
+              'Proveedores locales de repostería y alimentos'
+            ],
+            cost_structure: [
+              'Alquiler y servicios del local',
+              'Sueldos y seguridad social del personal',
+              'Compra de insumos (café, leche, alimentos)',
+              'Marketing y publicidad digital',
+              'Mantenimiento y amortización de equipos'
+            ]
+          },
+          narrative: {
+            customer_segments: 'Atendemos a profesionales independientes, trabajadores remotos, estudiantes de posgrado y pequeños equipos que necesitan productividad fuera de casa sin perder calidad gastronómica.',
+            value_propositions: 'Combinamos barismo artesanal de alta gama con cabinas acústicas privadas, Wi-Fi simétrico empresarial y esquemas flexibles por hora o membresía.',
+            channels: 'Captamos clientes mediante ubicación física de alto flujo, reservas digitales desde app/web, posicionamiento local en Google Maps y contenido en Instagram y LinkedIn.',
+            customer_relationships: 'Fomentamos recurrencia mediante hospitalidad cálida en barra, eventos semanales de networking y un sistema de puntos canjeables por horas o bebidas.',
+            revenue_streams: 'Diversificamos ingresos combinando consumo diario de cafetería, cobro por hora en cabinas, renta de salas ejecutivas y membresías mensuales.',
+            key_resources: 'Nuestros activos centrales son el acondicionamiento acústico, máquinas espresso profesionales, red redundante de fibra óptica y baristas anfitriones.',
+            key_activities: 'Operamos con excelencia el servicio de barra, limpieza y rotación de cabinas, curaduría de comunidad y campañas digitales hiperlocales.',
+            key_partners: 'Trabajamos con microtostadores locales, panaderías artesanales, proveedores de mobiliario acústico y plataformas de reservas.',
+            cost_structure: 'Los principales egresos se concentran en renta del inmueble, nómina operativa, insumos frescos de cafetería y mantenimiento tecnológico.'
+          },
+          recommendations: [
+            'Valida la demanda lanzando pases de día completo (Day Pass) con café incluido antes de abrir membresías anuales.',
+            'Automatiza el acceso a las cabinas insonorizadas con cerraduras inteligentes vinculadas a la reserva web.',
+            'Maximiza el ticket promedio ofreciendo combos ejecutivos de desayuno y almuerzo ligero en horas valle.'
+          ]
+        };
+      }
+
+      const shortTitle = idea.split(/[.,]/)[0].trim().slice(0, 42) || 'Proyecto Hotpot';
+      return {
+        title: shortTitle.charAt(0).toUpperCase() + shortTitle.slice(1),
+        tagline: 'Solución innovadora diseñada bajo la metodología Business Model Canvas',
+        executive_summary: `Modelo de negocio estructurado a partir de tu idea: "${idea}". Integra una propuesta de valor diferenciada, canales digitales y físicos eficientes, y fuentes de ingresos escalables.`,
+        blocks: {
+          customer_segments: [
+            'Adoptantes tempranos que buscan soluciones ágiles',
+            'Profesionales y familias urbanas con alta demanda de conveniencia',
+            'Pequeñas y medianas empresas del sector',
+            'Comunidades digitales afines al nicho'
+          ],
+          value_propositions: [
+            'Ahorro significativo de tiempo y fricción operativa',
+            'Experiencia personalizada y de alta confiabilidad',
+            'Atención cercana con estándares superiores de calidad',
+            'Acceso flexible y transparente sin costos ocultos'
+          ],
+          channels: [
+            'Plataforma web y aplicación móvil intuitiva',
+            'Redes sociales y marketing de contenidos',
+            'Alianzas estratégicas y referidos directos',
+            'Atención directa y puntos de contacto clave'
+          ],
+          customer_relationships: [
+            'Acompañamiento personalizado durante la incorporación',
+            'Comunidad activa y retroalimentación continua',
+            'Programa de lealtad y beneficios por recurrencia',
+            'Soporte multicanal ágil y resolutivo'
+          ],
+          revenue_streams: [
+            'Suscripciones recurrentes o planes mensuales',
+            'Venta directa por servicio o producto bajo demanda',
+            'Paquetes premium con funcionalidades avanzadas',
+            'Alianzas comerciales y comisiones B2B'
+          ],
+          key_resources: [
+            'Plataforma tecnológica y propiedad intelectual',
+            'Equipo multidisciplinario especializado',
+            'Marca, reputación y base de datos de clientes',
+            'Infraestructura operativa y logística'
+          ],
+          key_activities: [
+            'Desarrollo y mejora continua del producto/servicio',
+            'Adquisición, conversión y retención de clientes',
+            'Control de calidad y operación diaria',
+            'Gestión de alianzas estratégicas'
+          ],
+          key_partners: [
+            'Proveedores tecnológicos y de insumos clave',
+            'Aliados comerciales y canales de distribución',
+            'Especialistas y asesores del sector',
+            'Pasarelas de pago y socios logísticos'
+          ],
+          cost_structure: [
+            'Desarrollo tecnológico y mantenimiento operativo',
+            'Equipo humano y talento clave',
+            'Marketing, adquisición de clientes (CAC) y ventas',
+            'Insumos, logística y gastos administrativos'
+          ]
+        },
+        narrative: {
+          customer_segments: 'Definimos segmentos claros con necesidades urgentes y disposición de pago comprobable, priorizando un nicho inicial rentable.',
+          value_propositions: 'Resolvemos el problema central del cliente combinando conveniencia, calidad superior y una experiencia memorable.',
+          channels: 'Integramos canales digitales de adquisición rápida con puntos de entrega y soporte que garantizan una experiencia fluida.',
+          customer_relationships: 'Construimos relaciones duraderas mediante atención cercana, automatización inteligente y programas de fidelización.',
+          revenue_streams: 'Combinamos ingresos transaccionales inmediatos con modelos recurrentes que estabilizan el flujo de efectivo.',
+          key_resources: 'Respaldamos la operación con talento especializado, infraestructura tecnológica confiable y activos de marca.',
+          key_activities: 'Nos enfocamos en las actividades críticas de producto, servicio al cliente y crecimiento comercial sostenible.',
+          key_partners: 'Apalancamos proveedores y aliados estratégicos para reducir riesgos y acelerar la salida al mercado.',
+          cost_structure: 'Mantenemos una estructura de costes disciplinada equilibrando inversión en crecimiento y eficiencia operativa.'
+        },
+        recommendations: [
+          'Construye un Producto Mínimo Viable (MVP) y valídalo con los primeros 20 clientes reales esta misma semana.',
+          'Mide el costo de adquisición de cliente frente al valor de vida (LTV) desde el primer mes de operación.',
+          'Itera cada bloque del canvas quincenalmente con retroalimentación directa de tus usuarios.'
+        ]
+      };
+    }
+
+    function renderWorkspace(data) {
+      currentCanvasData = data;
+      document.getElementById('loadingSection').classList.add('hidden');
+      document.getElementById('resultsSection').classList.remove('hidden');
+
+      document.getElementById('resultBusinessTitle').textContent = data.title || 'Modelo de Negocio';
+      document.getElementById('resultTagline').textContent = data.tagline || '';
+      document.getElementById('resultExecutiveSummary').textContent = data.executive_summary || '';
+      document.getElementById('pdfDate').textContent = new Date().toLocaleDateString('es-MX', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+
+      ORDERED_BLOCKS.forEach(block => {
+        renderBlockList(block.key, data.blocks[block.key] || []);
+      });
+
+      renderNarrativeCards(data.narrative || {});
+
+      const recList = document.getElementById('narrative_recommendations');
+      recList.innerHTML = '';
+      (data.recommendations || []).forEach(rec => {
+        const li = document.createElement('li');
+        li.textContent = rec;
+        recList.appendChild(li);
+      });
+
+      setCanvasView(currentView);
+      lucide.createIcons();
+    }
+
+    function renderBlockList(blockKey, items) {
+      const ul = document.getElementById(`list_${blockKey}`);
+      if (!ul) return;
+      ul.innerHTML = '';
+      const isHero = blockKey === 'value_propositions';
+
+      items.forEach((text, idx) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-start justify-between gap-1.5 group';
+
+        const left = document.createElement('div');
+        left.className = 'flex items-start space-x-1.5 flex-1 min-w-0';
+
+        const dot = document.createElement('span');
+        dot.className = `mt-1.5 w-1.5 h-1.5 rounded-full shrink-0 ${isHero ? 'bg-hotpot-sesame' : 'bg-hotpot-chili'}`;
+
+        const span = document.createElement('span');
+        span.className = 'leading-snug break-words flex-1';
+        span.textContent = text;
+        span.contentEditable = isEditMode ? 'true' : 'false';
+        span.addEventListener('blur', () => {
+          currentCanvasData.blocks[blockKey][idx] = span.textContent.trim();
+        });
+
+        left.appendChild(dot);
+        left.appendChild(span);
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'no-print opacity-0 group-hover:opacity-100 text-[10px] px-1 rounded hover:bg-black/10 transition-opacity shrink-0';
+        delBtn.textContent = '×';
+        delBtn.title = 'Eliminar punto';
+        delBtn.onclick = (e) => {
+          e.stopPropagation();
+          currentCanvasData.blocks[blockKey].splice(idx, 1);
+          renderBlockList(blockKey, currentCanvasData.blocks[blockKey]);
+          if (pinnedPopoverBlock === blockKey) openPopoverForBlock(blockKey, null, true);
+        };
+
+        li.appendChild(left);
+        li.appendChild(delBtn);
+        ul.appendChild(li);
+      });
+    }
+
+    function addBullet(blockKey) {
+      if (!currentCanvasData) return;
+      currentCanvasData.blocks[blockKey].push('Nuevo punto estratégico (haz clic en Editar Textos para personalizar)');
+      renderBlockList(blockKey, currentCanvasData.blocks[blockKey]);
+      if (pinnedPopoverBlock === blockKey) openPopoverForBlock(blockKey, null, true);
+      showToast('Ingrediente añadido al bloque');
+    }
+
+    function renderNarrativeCards(narrative) {
+      const container = document.getElementById('narrativeBlocksGrid');
+      container.innerHTML = '';
+
+      ORDERED_BLOCKS.forEach(block => {
+        const card = document.createElement('div');
+        card.className = 'narrative-card bg-hotpot-bg/60 rounded-2xl border border-hotpot-border p-4 space-y-2';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-center space-x-2 border-b border-hotpot-border/60 pb-2';
+
+        const badge = document.createElement('span');
+        badge.className = 'w-6 h-6 rounded-full bg-hotpot-sesame text-hotpot-roast font-extrabold text-xs flex items-center justify-center shrink-0';
+        badge.textContent = block.num;
+
+        const title = document.createElement('h4');
+        title.className = 'font-extrabold text-xs uppercase tracking-wide text-hotpot-roast';
+        title.textContent = block.title;
+
+        header.appendChild(badge);
+        header.appendChild(title);
+
+        const p = document.createElement('p');
+        p.className = 'text-xs text-hotpot-roast/90 leading-relaxed';
+        p.textContent = narrative[block.key] || '';
+        p.contentEditable = isEditMode ? 'true' : 'false';
+        p.addEventListener('blur', () => {
+          currentCanvasData.narrative[block.key] = p.textContent.trim();
+        });
+
+        card.appendChild(header);
+        card.appendChild(p);
+        container.appendChild(card);
+      });
+    }
+
+    function toggleEditMode() {
+      isEditMode = !isEditMode;
+      const btnLabel = document.getElementById('editBtnLabel');
+      btnLabel.textContent = isEditMode ? 'Guardar Cambios' : 'Editar Textos';
+
+      ['resultBusinessTitle', 'resultTagline', 'resultExecutiveSummary'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.contentEditable = isEditMode ? 'true' : 'false';
+      });
+
+      if (currentCanvasData) {
+        ORDERED_BLOCKS.forEach(b => renderBlockList(b.key, currentCanvasData.blocks[b.key]));
+        renderNarrativeCards(currentCanvasData.narrative);
+      }
+
+      showToast(isEditMode ? 'Modo edición activado: haz clic en cualquier texto' : 'Cambios guardados');
+    }
+
+    /* ============================================================
+       HOVER & CLICK ENLARGED POPOVER FOR CIRCULAR OLLA CAVITIES
+       ============================================================ */
+    function setupCavityPopoverListeners() {
+      const popover = document.getElementById('ollaHoverPopover');
+      const cavities = document.querySelectorAll('.hotpot-cavity[data-block]');
+
+      cavities.forEach(cavity => {
+        const blockKey = cavity.getAttribute('data-block');
+
+        cavity.addEventListener('mouseenter', () => {
+          if (currentView !== 'olla' || window.innerWidth < 1024) return;
+          if (pinnedPopoverBlock && pinnedPopoverBlock !== blockKey) return;
+          clearTimeout(hoverCloseTimer);
+          openPopoverForBlock(blockKey, cavity, false);
+        });
+
+        cavity.addEventListener('mouseleave', () => {
+          if (pinnedPopoverBlock) return;
+          hoverCloseTimer = setTimeout(() => {
+            closePopover();
+          }, 180);
+        });
+
+        cavity.addEventListener('click', (e) => {
+          if (currentView !== 'olla' || window.innerWidth < 1024) return;
+          if (e.target.closest('button') || e.target.isContentEditable) return;
+          if (pinnedPopoverBlock === blockKey) {
+            closePopover();
+          } else {
+            openPopoverForBlock(blockKey, cavity, true);
+          }
+        });
+      });
+
+      popover.addEventListener('mouseenter', () => {
+        clearTimeout(hoverCloseTimer);
+      });
+
+      popover.addEventListener('mouseleave', () => {
+        if (!pinnedPopoverBlock) {
+          hoverCloseTimer = setTimeout(() => closePopover(), 180);
+        }
+      });
+    }
+
+    function openPopoverForBlock(blockKey, cavityEl, pin) {
+      if (!currentCanvasData) return;
+      const meta = ORDERED_BLOCKS.find(b => b.key === blockKey);
+      if (!meta) return;
+
+      if (pin) pinnedPopoverBlock = blockKey;
+
+      const popover = document.getElementById('ollaHoverPopover');
+      const isHero = blockKey === 'value_propositions';
+
+      popover.className = `no-print popover-visible hidden lg:block fixed z-50 w-[370px] max-w-[90vw] rounded-3xl border-2 shadow-2xl p-5 ${
+        isHero
+          ? 'bg-hotpot-chili text-[#FAF5EE] border-hotpot-sesame'
+          : 'bg-hotpot-card text-hotpot-roast border-hotpot-sesame'
+      }`;
+
+      document.getElementById('popoverBadge').textContent = meta.num;
+      document.getElementById('popoverTitle').textContent = meta.title;
+      document.getElementById('popoverPinBadge').textContent = pinnedPopoverBlock === blockKey ? 'Fijado (clic para cerrar)' : 'Clic para fijar';
+
+      const listEl = document.getElementById('popoverList');
+      listEl.innerHTML = '';
+      (currentCanvasData.blocks[blockKey] || []).forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'flex items-start space-x-2';
+        li.innerHTML = `<span class="mt-1.5 w-1.5 h-1.5 rounded-full shrink-0 ${isHero ? 'bg-hotpot-sesame' : 'bg-hotpot-chili'}"></span><span>${item}</span>`;
+        listEl.appendChild(li);
+      });
+
+      const addBtn = document.getElementById('popoverAddBtn');
+      addBtn.className = `font-bold hover:underline flex items-center space-x-1 ${isHero ? 'text-hotpot-sesameLight' : 'text-hotpot-chili'}`;
+      addBtn.onclick = () => addBullet(blockKey);
+
+      if (cavityEl) {
+        const rect = cavityEl.getBoundingClientRect();
+        const popW = 370;
+        const popH = Math.min(340, popover.offsetHeight || 280);
+        let left = rect.left + rect.width / 2 - popW / 2;
+        let top = rect.top + rect.height / 2 - popH / 2;
+
+        left = Math.max(16, Math.min(window.innerWidth - popW - 16, left));
+        top = Math.max(88, Math.min(window.innerHeight - popH - 16, top));
+
+        popover.style.left = `${left}px`;
+        popover.style.top = `${top}px`;
+      }
+
+      lucide.createIcons();
+    }
+
+    function closePopover() {
+      pinnedPopoverBlock = null;
+      const popover = document.getElementById('ollaHoverPopover');
+      if (popover) {
+        popover.classList.remove('popover-visible');
+        popover.classList.add('popover-hidden');
+      }
+    }
+
+    /* ============================================================
+       2-PAGE LANDSCAPE PDF EXPORT (PAGE 1: CANVAS, PAGE 2: NARRATIVE)
+       ============================================================ */
+    async function downloadPDF() {
+      const element = document.getElementById('exportPdfContainer');
+      const btn = document.getElementById('downloadPdfBtn');
+      if (!element || !currentCanvasData) {
+        showToast('Genera primero un modelo para descargar el PDF');
+        return;
+      }
+
+      closePopover();
+
+      const originalHTML = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin text-hotpot-sesame"></i><span>Preparando PDF Horizontal...</span>';
+      lucide.createIcons();
+
+      const titleText = document.getElementById('resultBusinessTitle')?.textContent?.trim() || 'Modelo_Hotpot';
+      const safeFilename = `The_business_hotpot_${titleText.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ_-]/g, '_').slice(0, 36)}.pdf`;
+
+      element.classList.add('pdf-exporting');
+      window.scrollTo(0, 0);
+
+      await new Promise(resolve => setTimeout(resolve, 260));
+
+      const options = {
+        margin: [0.18, 0.2, 0.18, 0.2],
+        filename: safeFilename,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          logging: false,
+          backgroundColor: '#FAF5EE',
+          width: 1060,
+          windowWidth: 1060,
+          x: 0,
+          y: 0,
+          scrollX: 0,
+          scrollY: 0
+        },
+        jsPDF: { unit: 'in', format: 'letter', orientation: 'landscape' },
+        pagebreak: { mode: ['css'], before: '#pdfPage2Wrapper', after: '#pdfPage1Wrapper' }
+      };
+
+      try {
+        await html2pdf().set(options).from(element).save();
+        showToast('PDF horizontal descargado en 2 hojas');
+      } catch (err) {
+        console.error('Error generando PDF:', err);
+        showToast('No se pudo generar el PDF');
+      } finally {
+        element.classList.remove('pdf-exporting');
+        btn.disabled = false;
+        btn.innerHTML = originalHTML;
+        lucide.createIcons();
+      }
+    }
+  </script>
+</body>
+</html>
